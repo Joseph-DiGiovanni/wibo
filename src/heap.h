@@ -88,6 +88,7 @@ DWORD win32ErrorFromVmStatus(VmStatus status);
 NTSTATUS ntStatusFromVmStatus(VmStatus status);
 
 bool reserveGuestStack(std::size_t stackSizeBytes, void **outStackLimit, void **outStackBase);
+void releaseGuestStack(void *stackLimit, void *stackBase);
 
 //-------------------- deleters --------------------
 template <class U> struct single_deleter {

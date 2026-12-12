@@ -412,6 +412,7 @@ bool loadPEFromSource(wibo::Executable &executable, const PeInputView &source, b
 	DEBUG_LOG("Page size: %x\n", static_cast<unsigned int>(pageSizeValue));
 
 	executable.preferredImageBase = header32.imageBase;
+	executable.stackReserveSize = header32.sizeOfStackReserve;
 	executable.exportDirectoryRVA = header32.exportTable.virtualAddress;
 	executable.exportDirectorySize = header32.exportTable.size;
 	executable.relocationDirectoryRVA = header32.baseRelocationTable.virtualAddress;

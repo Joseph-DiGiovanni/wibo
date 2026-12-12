@@ -61,6 +61,7 @@ class Executable {
 	uint32_t delayImportDirectorySize = 0;
 	uint32_t tlsDirectoryRVA = 0;
 	uint32_t tlsDirectorySize = 0;
+	uint32_t stackReserveSize = 0;
 	bool execMapped = false;
 	bool importsResolved = false;
 	bool importsResolving = false;

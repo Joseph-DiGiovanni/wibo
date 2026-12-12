@@ -39,7 +39,7 @@ extern PEB *processPeb;
 
 TEB *allocateTib();
 void destroyTib(TEB *tib);
-void initializeTibStackInfo(TEB *tib);
+void initializeTibStackInfo(TEB *tib, uint32_t stackReserveSize = 0);
 bool installTibForCurrentThread(TEB *tib);
 void uninstallTebForCurrentThread();
 

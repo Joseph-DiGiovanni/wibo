@@ -12,12 +12,19 @@
 #include "types.h"
 #include "version_info.h"
 
+#include <algorithm>
 #include <cstdarg>
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
 #include <filesystem>
 #include <memory>
+
+namespace {
+
+constexpr std::size_t kMinimumStackReserve = 1 * 1024 * 1024;
+
+} // namespace
 
 char **wibo::argv;
 int wibo::argc;
@@ -64,16 +71,25 @@ void wibo::destroyTib(TEB *tibPtr) {
 	wibo::heap::guestFree(tibPtr);
 }
 
-void wibo::initializeTibStackInfo(TEB *tibPtr) {
+void wibo::initializeTibStackInfo(TEB *tibPtr, uint32_t stackReserveSize) {
 	if (!tibPtr) {
 		return;
 	}
+	// Reserve what the executable's header asks for (the default for every thread), but never less than the
+	// 1 MiB wibo has always given.
+	if (stackReserveSize == 0 && wibo::mainModule && wibo::mainModule->executable) {
+		stackReserveSize = wibo::mainModule->executable->stackReserveSize;
+	}
+	const std::size_t reserve = std::max<std::size_t>(stackReserveSize, kMinimumStackReserve);
 	// Allocate a stack for the thread in the guest address space (below 2GB)
 	void *guestLimit = nullptr;
 	void *guestBase = nullptr;
-	if (!wibo::heap::reserveGuestStack(1 * 1024 * 1024, &guestLimit, &guestBase)) {
+	if (!wibo::heap::reserveGuestStack(reserve, &guestLimit, &guestBase)) {
 		fprintf(stderr, "Failed to reserve guest stack\n");
 		std::abort();
+	}
+	if (tibPtr->Tib.StackBase) {
+		wibo::heap::releaseGuestStack(fromGuestPtr(tibPtr->Tib.StackLimit), fromGuestPtr(tibPtr->Tib.StackBase));
 	}
 	tibPtr->Tib.StackLimit = toGuestPtr(guestLimit);
 	tibPtr->Tib.StackBase = toGuestPtr(guestBase);
@@ -455,6 +471,10 @@ int main(int argc, char **argv) {
 		return 1;
 	}
 	fclose(f);
+	if (executable->stackReserveSize > kMinimumStackReserve) {
+		// No guest code has run on the stack yet: give the main thread the larger one
+		wibo::initializeTibStackInfo(tib, executable->stackReserveSize);
+	}
 
 	const auto entryPoint = reinterpret_cast<EntryProc>(executable->entryPoint);
 	if (!entryPoint) {

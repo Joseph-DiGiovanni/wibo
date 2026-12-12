@@ -1317,6 +1317,12 @@ bool reserveGuestStack(std::size_t stackSizeBytes, void **outStackLimit, void **
 	return true;
 }
 
+void releaseGuestStack(void *stackLimit, void *stackBase) {
+	// The guard page below the limit belongs to the same mapping
+	auto *start = static_cast<char *>(stackLimit) - systemPageSize();
+	releaseViewRange(start, static_cast<std::size_t>(static_cast<char *>(stackBase) - start));
+}
+
 } // namespace wibo::heap
 
 namespace {
