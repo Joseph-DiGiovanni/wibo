@@ -19,6 +19,13 @@
 #include <filesystem>
 #include <memory>
 
+namespace {
+
+// No SEH frame is registered yet. msvcrt's _setjmp3 reads the try level of the head of a non-empty chain.
+constexpr GUEST_PTR kEndOfExceptionChain = 0xFFFFFFFF;
+
+} // namespace
+
 char **wibo::argv;
 int wibo::argc;
 std::filesystem::path wibo::guestExecutablePath;
@@ -51,6 +58,7 @@ TEB *wibo::allocateTib() {
 		return nullptr;
 	}
 	tls::initializeTib(newTib);
+	newTib->Tib.ExceptionList = kEndOfExceptionChain;
 	newTib->Tib.Self = toGuestPtr(newTib);
 	newTib->Peb = toGuestPtr(processPeb);
 	return newTib;
@@ -333,6 +341,7 @@ int main(int argc, char **argv) {
 	// Create TIB
 	TEB *tib = reinterpret_cast<TEB *>(wibo::heap::guestMalloc(sizeof(TEB), true));
 	wibo::tls::initializeTib(tib);
+	tib->Tib.ExceptionList = kEndOfExceptionChain;
 	tib->Tib.Self = toGuestPtr(tib);
 	tib->Peb = toGuestPtr(peb);
 	wibo::processPeb = peb;
