@@ -19,6 +19,12 @@
 #include <filesystem>
 #include <memory>
 
+namespace {
+
+constexpr std::size_t kEntryFrameRoom = 0x40;
+
+} // namespace
+
 char **wibo::argv;
 int wibo::argc;
 std::filesystem::path wibo::guestExecutablePath;
@@ -77,7 +83,9 @@ void wibo::initializeTibStackInfo(TEB *tibPtr) {
 	}
 	tibPtr->Tib.StackLimit = toGuestPtr(guestLimit);
 	tibPtr->Tib.StackBase = toGuestPtr(guestBase);
-	tibPtr->CurrentStackPointer = guestBase;
+	// Windows starts a thread below a frame of its own (a return address and arguments), which code such as
+	// MSVC's startup reads through the entry point's frame pointer: keep that much room above it.
+	tibPtr->CurrentStackPointer = static_cast<char *>(guestBase) - kEntryFrameRoom;
 	DEBUG_LOG("initializeTibStackInfo: using guest stack base=%p limit=%p\n", tibPtr->Tib.StackBase,
 			  tibPtr->Tib.StackLimit);
 }
@@ -484,7 +492,8 @@ int main(int argc, char **argv) {
 	kernel32::setLastError(0);
 
 	// Invoke the damn thing
-	call_EntryProc(entryPoint);
+	// Windows calls the entry point as a thread start routine whose argument is the PEB.
+	call_EntryProc(entryPoint, wibo::processPeb);
 	DEBUG_LOG("We came back\n");
 	wibo::shutdownModuleRegistry();
 	wibo::tls::cleanupTib(tib);
