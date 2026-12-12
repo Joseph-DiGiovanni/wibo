@@ -40,4 +40,6 @@ LPTOP_LEVEL_EXCEPTION_FILTER WINAPI SetUnhandledExceptionFilter(LPTOP_LEVEL_EXCE
 LONG WINAPI UnhandledExceptionFilter(PEXCEPTION_POINTERS ExceptionInfo);
 UINT WINAPI SetErrorMode(UINT uMode);
 
+LPTOP_LEVEL_EXCEPTION_FILTER topLevelExceptionFilter();
+
 } // namespace kernel32

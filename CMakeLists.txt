@@ -262,6 +262,7 @@ if (CMAKE_SYSTEM_NAME STREQUAL "Linux")
     target_sources(wibo PRIVATE
         src/async_io_epoll.cpp
         src/processes_linux.cpp
+        src/seh_linux.cpp
         src/setup_linux.cpp
     )
 elseif (CMAKE_SYSTEM_NAME STREQUAL "Darwin")
@@ -546,6 +547,7 @@ if (WIBO_ENABLE_FIXTURE_TESTS)
         wibo_add_fixture_bin(NAME test_init_once_execute SOURCES test/test_init_once_execute.c)
         wibo_add_fixture_bin(NAME test_gettickcount64 SOURCES test/test_gettickcount64.c)
         wibo_add_fixture_bin(NAME test_sethandlecount SOURCES test/test_sethandlecount.c)
+        wibo_add_fixture_bin(NAME test_seh_fault SOURCES test/test_seh_fault.c)
         wibo_add_fixture_bin(NAME test_slist_interlocked SOURCES test/test_slist_interlocked.c)
         wibo_add_fixture_bin(NAME test_locale_ex SOURCES test/test_locale_ex.c)
         wibo_add_fixture_bin(NAME test_sync_ex SOURCES test/test_sync_ex.c)

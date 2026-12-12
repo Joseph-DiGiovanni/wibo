@@ -133,6 +133,8 @@ void *threadTrampoline(void *param) {
 		fprintf(stderr, "!!! Failed to install TIB for new thread\n");
 		wibo::destroyTib(threadTib);
 		threadTib = nullptr;
+	} else {
+		wibo::installGuestFaultHandlers();
 	}
 
 	// Wait until resumed (if suspended at start)

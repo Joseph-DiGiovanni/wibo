@@ -20,6 +20,8 @@ void setLastError(DWORD error) { currentThreadTeb->LastErrorValue = error; }
 
 void setLastErrorFromErrno() { setLastError(wibo::winErrorFromErrno(errno)); }
 
+LPTOP_LEVEL_EXCEPTION_FILTER topLevelExceptionFilter() { return g_topLevelExceptionFilter; }
+
 DWORD WINAPI GetLastError() {
 	HOST_CONTEXT_GUARD();
 	DEBUG_LOG("GetLastError() -> %u\n", getLastError());

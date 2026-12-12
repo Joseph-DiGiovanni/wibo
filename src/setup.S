@@ -64,6 +64,30 @@ ASM_GLOBAL(setThreadArea64, @function)
 	ret
 ASM_END(setThreadArea64)
 
+# void wiboGuestFaultEntry(int sig, siginfo_t *info, void *uc)
+# Signal handler for hardware faults. In guest code FS holds the guest TEB selector: restore the host
+# FS base, dispatch the exception to the guest's handlers, and reload the guest FS selector to resume.
+ASM_GLOBAL(wiboGuestFaultEntry, @function)
+	mov ax, fs                              # guest code runs with a nonzero FS selector
+	test ax, ax
+	jz 2f
+	push rbx
+	mov ebx, dword ptr fs:[TEB_SELF]        # guest TEB
+	mov r9, qword ptr [rbx+TEB_FSBASE]
+	WRITE_FSBASE r9, rbx                    # host TLS for the C++ dispatcher
+	mov rcx, rbx                            # teb (arg 3)
+	call SYMBOL_NAME(wiboHandleGuestFault)
+	test eax, eax
+	jz 1f
+	mov ax, word ptr [rbx+TEB_FS_SEL]       # resume: guest FS selector
+	mov fs, ax
+1:
+	pop rbx
+	ret
+2:
+	jmp SYMBOL_NAME(wiboHandleHostFault)
+ASM_END(wiboGuestFaultEntry)
+
 #endif // defined(__x86_64__) && defined(__linux__)
 
 #if defined(__x86_64__) && defined(__APPLE__)

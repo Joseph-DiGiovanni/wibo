@@ -483,6 +483,8 @@ int main(int argc, char **argv) {
 	// Reset last error
 	kernel32::setLastError(0);
 
+	wibo::installGuestFaultHandlers();
+
 	// Invoke the damn thing
 	call_EntryProc(entryPoint);
 	DEBUG_LOG("We came back\n");
